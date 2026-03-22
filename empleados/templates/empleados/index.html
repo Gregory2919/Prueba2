@@ -1,0 +1,343 @@
+<!--
+================================================================================
+ARCHIVO: index.html
+DESCRIPCIÓN: Template principal de la aplicación de gestión de empleados.
+             Muestra el formulario para capturar datos y el listado de empleados.
+
+COMPONENTES:
+1. Formulario HTML para captura de datos (ID, Nombre, Salario)
+2. Tabla dinámica que muestra los empleados registrados
+3. Mensaje de confirmación después de guardar
+
+TECNOLOGÍAS:
+- HTML5: Estructura semántica
+- CSS3: Estilos responsivos
+- Django Template Language: Lógica dinámicas ({% %}, {{ }})
+
+AUTOR: [Tu nombre]
+FECHA: 2026-03-22
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <!-- ====================================================================
+         METADATOS Y CONFIGURACIÓN DE LA PÁGINA
+         ==================================================================== -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Empleados</title>
+    
+    <!-- ====================================================================
+         ESTILOS CSS (Estilos em línea)
+         NOTA: En producción, estos deberían estar en archivos .css externos
+         ==================================================================== -->
+    <style>
+        /* ================================================================
+           ESTILOS GENERALES DEL CUERPO
+           ================================================================ */
+        body {
+            font-family: Arial, sans-serif;           /* Fuente legible */
+            max-width: 800px;                         /* Ancho máximo para centrar */
+            margin: 50px auto;                        /* Centrar en la página */
+            padding: 20px;                            /* Espacio interno */
+            background-color: #f5f5f5;                /* Color de fondo gris claro */
+        }
+
+        /* ================================================================
+           CONTENEDOR PRINCIPAL
+           ================================================================ */
+        .container {
+            background-color: white;                  /* Fondo blanco */
+            padding: 30px;                            /* Espacio interno */
+            border-radius: 8px;                       /* Esquinas redondeadas */
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Sombra sutil */
+        }
+
+        /* ================================================================
+           TÍTULOS PRINCIPALES
+           ================================================================ */
+        h1 {
+            color: #333;                              /* Color gris oscuro */
+            text-align: center;                       /* Centrado */
+            border-bottom: 3px solid #007bff;        /* Borde azul inferior */
+            padding-bottom: 10px;                     /* Espacio bajo el título */
+        }
+
+        /* ================================================================
+           SECCIÓN DEL FORMULARIO
+           ================================================================ */
+        .form-section {
+            margin-bottom: 40px;                      /* Espacio inferior */
+        }
+
+        .form-section h2 {
+            color: #555;                              /* Gris más claro */
+            font-size: 1.2em;                         /* Tamaño de fuente */
+            margin-bottom: 20px;                      /* Espacio bajo el título */
+        }
+
+        /* ================================================================
+           ESTILOS DEL FORMULARIO
+           ================================================================ */
+        form {
+            display: flex;                            /* Layout flexible */
+            flex-direction: column;                   /* Elementos en columna */
+        }
+
+        /* Agrupa cada campo (label + input) */
+        .form-group {
+            margin-bottom: 15px;                      /* Espacio entre campos */
+            display: flex;                            /* Layout flexible */
+            flex-direction: column;                   /* Label arriba, input abajo */
+        }
+
+        /* Etiquetas de los campos */
+        label {
+            font-weight: bold;                        /* Texto más grueso */
+            margin-bottom: 5px;                       /* Espacio bajo la etiqueta */
+            color: #333;                              /* Color oscuro */
+        }
+
+        /* Campos de entrada de texto y número */
+        input[type="text"],
+        input[type="number"] {
+            padding: 10px;                            /* Espacio interno */
+            border: 1px solid #ddd;                   /* Borde gris claro */
+            border-radius: 4px;                       /* Esquinas redondeadas */
+            font-size: 1em;                           /* Tamaño de fuente normal */
+            box-sizing: border-box;                   /* Incluir padding en ancho total */
+        }
+
+        /* Efecto cuando el campo está activo (focus) */
+        input[type="text"]:focus,
+        input[type="number"]:focus {
+            outline: none;                            /* Quitar outline por defecto */
+            border-color: #007bff;                    /* Cambiar borde a azul */
+            box-shadow: 0 0 5px rgba(0, 123, 255, 0.5); /* Sombra azul sutil */
+        }
+
+        /* ================================================================
+           ESTILOS DEL BOTÓN
+           ================================================================ */
+        button {
+            padding: 12px 20px;                       /* Espacio interno */
+            background-color: #007bff;               /* Fondo azul */
+            color: white;                             /* Texto blanco */
+            border: none;                             /* Sin borde */
+            border-radius: 4px;                       /* Esquinas redondeadas */
+            font-size: 1em;                           /* Tamaño de fuente normal */
+            cursor: pointer;                          /* Cursor de mano al pasar */
+            transition: background-color 0.3s;       /* Animación suave del color */
+        }
+
+        /* Efecto cuando se pasa el mouse sobre el botón */
+        button:hover {
+            background-color: #0056b3;               /* Azul más oscuro */
+        }
+
+        /* ================================================================
+           MENSAJE DE CONFIRMACIÓN
+           ================================================================ */
+        .mensaje {
+            background-color: #d4edda;               /* Fondo verde claro */
+            color: #155724;                           /* Texto verde oscuro */
+            padding: 12px;                            /* Espacio interno */
+            border-radius: 4px;                       /* Esquinas redondeadas */
+            margin-bottom: 20px;                      /* Espacio inferior */
+            border: 1px solid #c3e6cb;               /* Borde verde claro */
+        }
+
+        /* ================================================================
+           SECCIÓN DEL LISTADO
+           ================================================================ */
+        .listado-section h2 {
+            color: #555;                              /* Gris más claro */
+            font-size: 1.2em;                         /* Tamaño de fuente */
+            margin-bottom: 20px;                      /* Espacio bajo el título */
+        }
+
+        /* ================================================================
+           ESTILOS DE LA TABLA
+           ================================================================ */
+        table {
+            width: 100%;                              /* Ancho completo */
+            border-collapse: collapse;                /* Eliminar espacios entre celdas */
+            margin-top: 10px;                         /* Espacio superior */
+        }
+
+        /* Encabezados de la tabla */
+        th {
+            background-color: #007bff;               /* Fondo azul */
+            color: white;                             /* Texto blanco */
+            padding: 12px;                            /* Espacio interno */
+            text-align: left;                         /* Alineación a la izquierda */
+            border: 1px solid #ddd;                   /* Borde gris */
+        }
+
+        /* Celdas de datos */
+        td {
+            padding: 12px;                            /* Espacio interno */
+            border: 1px solid #ddd;                   /* Borde gris */
+        }
+
+        /* Filas alternadas (efecto zebra) */
+        tr:nth-child(even) {
+            background-color: #f9f9f9;               /* Fondo gris muy claro */
+        }
+
+        /* Efecto al pasar el mouse sobre una fila */
+        tr:hover {
+            background-color: #f0f0f0;               /* Fondo gris más claro */
+        }
+
+        /* ================================================================
+           MENSAJE CUANDO NO HAY EMPLEADOS
+           ================================================================ */
+        .no-data {
+            text-align: center;                       /* Centrado */
+            color: #999;                              /* Gris claro */
+            padding: 20px;                            /* Espacio interno */
+            font-style: italic;                       /* Texto en cursiva */
+        }
+    </style>
+</head>
+<body>
+    <!-- ====================================================================
+         CONTENEDOR PRINCIPAL
+         ==================================================================== -->
+    <div class="container">
+        <!-- Título principal de la aplicación -->
+        <h1>Gestión de Empleados</h1>
+
+        <!-- ================================================================
+             MENSAJE DE CONFIRMACIÓN (Solo se muestra si existe)
+             ================================================================ -->
+        <!-- 
+        Este bloque se renderiza si existe un mensaje en el contexto.
+        Se usa para mostrar confirmación después de guardar un empleado.
+        
+        VARIABLES DJANGO:
+        - {% if ... %}: Condición (si existe la variable)
+        - {{ ... }}: Imprime el valor de la variable
+        -->
+        {% if mensaje %}
+        <div class="mensaje">
+            ✓ {{ mensaje }}
+        </div>
+        {% endif %}
+
+        <!-- ================================================================
+             SECCIÓN 1: FORMULARIO DE CAPTURA
+             ================================================================ -->
+        <div class="form-section">
+            <h2>Registrar Nuevo Empleado</h2>
+            
+            <!-- 
+            FORMULARIO HTML
+            - method="POST": Envía los datos de forma segura (no visible en URL)
+            - action="{% url 'guardar_empleado' %}": Indica dónde enviar los datos
+              (usa el nombre de la ruta definida en urls.py)
+            - {% csrf_token %}: Token de seguridad contra ataques CSRF
+              (obligatorio en Django para formularios POST)
+            -->
+            <form method="POST" action="{% url 'guardar_empleado' %}">
+                <!-- Token CSRF (Protección de seguridad obligatoria en Django) -->
+                {% csrf_token %}
+                
+                <!-- ====================================================
+                     CAMPO 1: ID DEL EMPLEADO
+                     ==================================================== -->
+                <div class="form-group">
+                    <label for="id">ID del Empleado:</label>
+                    <!-- 
+                    INPUT de texto:
+                    - id="id": Identificador único (usado por la etiqueta label)
+                    - name="id": Nombre del campo (es la clave que se recibe en views.py)
+                    - required: Hace obligatorio completar este campo
+                    -->
+                    <input type="text" id="id" name="id" required>
+                </div>
+
+                <!-- ====================================================
+                     CAMPO 2: NOMBRE DEL EMPLEADO
+                     ==================================================== -->
+                <div class="form-group">
+                    <label for="nombre">Nombre:</label>
+                    <input type="text" id="nombre" name="nombre" required>
+                </div>
+
+                <!-- ====================================================
+                     CAMPO 3: SALARIO
+                     ==================================================== -->
+                <div class="form-group">
+                    <label for="salario">Salario:</label>
+                    <!-- 
+                    INPUT de tipo número:
+                    - type="number": Valida que sea un número
+                    - step="0.01": Permite hasta 2 decimales (centavos)
+                    - required: Hace obligatorio completar este campo
+                    -->
+                    <input type="number" id="salario" name="salario" step="0.01" required>
+                </div>
+
+                <!-- ====================================================
+                     BOTÓN DE ENVÍO
+                     ==================================================== -->
+                <button type="submit">Guardar Empleado</button>
+            </form>
+        </div>
+
+        <!-- ================================================================
+             SECCIÓN 2: LISTADO DE EMPLEADOS
+             ================================================================ -->
+        <div class="listado-section">
+            <h2>Listado de Empleados</h2>
+            
+            <!-- 
+            LÓGICA CONDICIONAL:
+            Si existe la variable 'empleados' en el contexto y tiene datos,
+            muestra la tabla. Si no, muestra un mensaje.
+            -->
+            {% if empleados %}
+            
+            <!-- ====================================================
+                 TABLA DE EMPLEADOS
+                 ==================================================== -->
+            <table>
+                <!-- Encabezados de la tabla -->
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Salario</th>
+                    </tr>
+                </thead>
+
+                <!-- Cuerpo de la tabla (datos dinámicos) -->
+                <tbody>
+                    <!-- 
+                    BUCLE DJANGO:
+                    {% for empleado in empleados %} itera sobre cada empleado
+                    en la lista 'empleados' (enviada desde views.py)
+                    -->
+                    {% for empleado in empleados %}
+                    <tr>
+                        <!-- Mostrar datos del empleado actual -->
+                        <td>{{ empleado.id }}</td>
+                        <td>{{ empleado.nombre }}</td>
+                        <!-- Mostrar salario con símbolo de dólar -->
+                        <td>${{ empleado.salario }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <!-- Si no hay empleados, mostrar este mensaje -->
+            {% else %}
+            <p class="no-data">No hay empleados registrados aún.</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
